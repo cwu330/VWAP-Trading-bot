@@ -1,0 +1,40 @@
+# Trading Bot Dependencies
+# Python 3.11
+
+# Broker API
+alpaca-trade-api>=3.0.0
+
+# Data Processing
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Technical Indicators
+ta-lib>=0.4.28
+ta>=0.10.2  # Fallback if TA-Lib installation fails
+
+# Configuration
+python-dotenv>=1.0.0
+pyyaml>=6.0
+pytz>=2023.0
+
+# Database
+sqlalchemy>=2.0.0
+
+# Backtesting
+backtrader>=1.9.78
+
+# Scheduling
+apscheduler>=3.10.0
+
+# WebSocket (version managed by alpaca-trade-api)
+# websockets is installed as dependency of alpaca-trade-api
+
+# Alerts
+slack-sdk>=3.21.0
+discord-webhook>=1.3.0
+
+# Logging
+loguru>=0.7.0
+
+# Async Support
+aiohttp>=3.8.0

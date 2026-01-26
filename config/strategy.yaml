@@ -1,0 +1,92 @@
+# Strategy Configuration
+# VWAP Reclaim Strategy Settings
+
+strategy:
+  name: vwap_reclaim
+  version: "1.0"
+  enabled: true
+  
+  # Symbols to trade (backtested winners - 2.0x TP, 1% trail, EOD exit)
+  watchlist:
+    - DKNG    # DraftKings - +$680 (87.5% WR) 🔥
+    - JPM     # JPMorgan - +$321 (62.5% WR) 🔥
+    - SOFI    # SoFi - +$291 (50.0% WR) 🆕
+    - META    # Meta - +$286 (66.7% WR)
+    - ARM     # ARM Holdings - +$164 (50.0% WR)
+    - LLY     # Eli Lilly - +$164 (40.0% WR) 🆕
+    - NVDA    # Nvidia - +$147 (66.7% WR) 🆕
+    - RIVN    # Rivian - +$131 (63.6% WR) 🆕
+    - SHOP    # Shopify - +$128 (43.8% WR) 🆕
+    - AAPL    # Apple - +$126 (45.8% WR) 🆕
+    - TSLA    # Tesla - +$114 (47.6% WR)
+    - HUBS    # HubSpot - +$72 (50.0% WR)
+    
+  # Indicator Parameters
+  indicators:
+    vwap:
+      enabled: true
+      
+    ema:
+      enabled: true
+      periods: [9, 21, 50]
+      
+    rsi:
+      enabled: true
+      period: 14
+      overbought: 70
+      oversold: 30
+      
+    atr:
+      enabled: true
+      period: 14
+      
+    volume:
+      enabled: true
+      average_period: 20
+    
+    bollinger:
+      enabled: true
+      period: 20
+      std: 2.0
+      
+  # Entry Conditions (VWAP Reclaim)
+  entry:
+    long:
+      price_above_vwap: true
+      volume_ratio_min: 1.5         # Volume > 1.5x average
+      rsi_range: [30, 70]           # RSI between 30-70
+      ema_alignment: true           # Price > EMA9 > EMA21
+      
+    short:
+      enabled: true                 # Enable short selling
+      volume_ratio_min: 1.5         # Volume > 1.5x average
+      rsi_range: [30, 70]           # RSI between 30-70
+      ema_alignment: true           # Price < EMA9 < EMA21 (bearish)
+      
+  # Exit Conditions
+  exit:
+    take_profit_atr_multiplier: 2.0  # TP at 2x ATR (tighter for day trading)
+    stop_loss_atr_multiplier: 1.5    # SL at 1.5x ATR (only used if trailing off)
+    trailing_stop: true              # Enable trailing stop
+    trailing_stop_pct: 0.01          # 1% trail - locks in profits faster
+    eod_exit_time: "15:45"           # Auto-close all positions at 3:45 PM EST
+    
+  # Time Filters
+  time_filters:
+    active_start: "09:45"            # Start 15 min after open
+    active_end: "11:30"              # Morning session
+    afternoon_start: "14:00"         # Afternoon session
+    afternoon_end: "15:30"           # End 30 min before close
+
+  # Mean Reversion Strategy (complementary to VWAP Reclaim)
+  # NOTE: Mean reversion works best on range-bound stocks (GOOGL +$960)
+  #       but loses money on trending stocks (TSLA -$1,650)
+  #       High win rate but small wins vs larger losses
+  #       Recommended: Keep disabled unless trading range-bound stocks
+  mean_reversion:
+    enabled: false                   # DISABLED - VWAP performs better overall
+    rsi_oversold: 25                 # More extreme than VWAP (buy signal)
+    rsi_overbought: 75               # More extreme than VWAP (sell signal)
+    bb_period: 20                    # Bollinger Band period
+    bb_std: 2.0                      # Standard deviations
+    volume_ratio_min: 1.0            # Lower volume requirement

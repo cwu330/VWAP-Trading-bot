@@ -1,0 +1,36 @@
+# Risk Management Configuration
+
+risk:
+  # Capital Controls
+  capital:
+    max_portfolio_risk: 0.02      # 2% of total portfolio per trade
+    max_daily_loss: 0.05          # 5% max daily drawdown
+    max_position_size: 0.10       # 10% of portfolio in single position
+    
+  # Position Limits
+  positions:
+    max_open_positions: 12
+    max_positions_per_symbol: 1
+    
+  # Per Trade Limits
+  trade:
+    max_risk_per_trade: 0.01      # 1% risk per trade
+    default_stop_loss_pct: 0.02   # 2% stop loss
+    default_take_profit_pct: 0.04 # 4% take profit (2:1 R/R)
+    
+  # Time-based Rules
+  time_rules:
+    trading_start: "09:30"        # Market open EST
+    trading_end: "15:45"          # Stop trading 15 min before close
+    no_trade_first_minutes: 15    # Avoid first 15 min volatility
+    
+  # Volatility Rules
+  volatility:
+    max_atr_multiplier: 3.0       # Skip if ATR > 3x normal
+    min_volume_ratio: 0.5         # Skip if volume < 50% average
+    
+  # Circuit Breakers
+  circuit_breakers:
+    consecutive_losses: 3         # Pause after 3 consecutive losses
+    pause_duration_minutes: 30    # Pause duration
+    daily_loss_halt: true         # Halt if daily loss limit hit

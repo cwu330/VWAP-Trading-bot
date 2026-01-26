@@ -1,0 +1,36 @@
+# Broker Configuration
+# Alpaca Paper Trading Settings
+
+broker:
+  name: alpaca
+  environment: paper  # 'paper' or 'live'
+  
+  endpoints:
+    paper:
+      base_url: https://paper-api.alpaca.markets
+      data_url: https://data.alpaca.markets
+      stream_url: wss://stream.data.alpaca.markets
+    live:
+      base_url: https://api.alpaca.markets
+      data_url: https://data.alpaca.markets
+      stream_url: wss://stream.data.alpaca.markets
+
+  data_feed: iex  # 'iex' (free) or 'sip' (paid)
+  
+  # Subscription settings
+  subscriptions:
+    bars: true
+    trades: false
+    quotes: false
+    bar_timeframe: 1Min
+
+  # Order defaults
+  orders:
+    default_type: market
+    time_in_force: day  # 'day', 'gtc', 'ioc', 'fok'
+    extended_hours: false
+
+  # Rate limits
+  rate_limits:
+    orders_per_minute: 200
+    data_requests_per_minute: 200
