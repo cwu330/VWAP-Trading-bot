@@ -119,11 +119,6 @@ class TradingBot:
         self.use_trailing_stop = exit_config.get("trailing_stop", False)
         self.trailing_stop_pct = exit_config.get("trailing_stop_pct", 0.01)  # 1% default
         
-        # End-of-day auto-close time (EST)
-        eod_time_str = exit_config.get("eod_exit_time", "15:45")
-        self.eod_exit_time = time.fromisoformat(eod_time_str)
-        self._eod_exit_done = False  # Track if we've done EOD exit today
-        
         # Risk manager
         self.risk_manager = RiskManager(
             config=self.risk_config.get("risk", {}),
@@ -142,9 +137,6 @@ class TradingBot:
     async def _on_bar(self, bar: dict):
         """Process incoming bar data."""
         symbol = bar["symbol"]
-        
-        # Check for end-of-day auto-close
-        await self._check_eod_exit()
         
         # Get bars DataFrame and calculate indicators
         df = self.data_stream.get_bars_df(symbol)
@@ -179,48 +171,8 @@ class TradingBot:
             elif mr_signal.type == "EXIT_LONG":
                 await self._execute_exit(symbol)
             elif mr_signal.type == "EXIT_SHORT":
-                await self._execute_exit(symbol)    
-    async def _check_eod_exit(self):
-        """Check if it's time to close all positions for end of day."""
-        now = datetime.now(EST).time()
-        
-        # Reset flag at start of day (before 9:30 AM)
-        if now < time(9, 30):
-            self._eod_exit_done = False
-            return
-        
-        # Check if we should close positions
-        if now >= self.eod_exit_time and not self._eod_exit_done:
-            await self._close_all_positions("End of day auto-close")
-            self._eod_exit_done = True
-    
-    async def _close_all_positions(self, reason: str):
-        """Close all open positions."""
-        positions = self.client.get_all_positions()
-        
-        if not positions:
-            logger.info(f"{reason}: No open positions to close")
-            return
-        
-        logger.info(f"{reason}: Closing {len(positions)} position(s)")
-        
-        for pos in positions:
-            symbol = pos["symbol"]
-            try:
-                result = self.client.close_position(symbol)
-                if result.success:
-                    self.risk_manager.remove_position(symbol)
-                    logger.info(f"Closed {symbol} - {reason}")
-                    self.alerts.send_trade_alert(
-                        symbol=symbol,
-                        side="sell (EOD)",
-                        price=pos.get("current_price", 0),
-                        quantity=pos["qty"],
-                    )
-                else:
-                    logger.error(f"Failed to close {symbol}: {result.message}")
-            except Exception as e:
-                logger.error(f"Error closing {symbol}: {e}")            
+                await self._execute_exit(symbol)
+                
     async def _execute_long_entry(self, symbol: str, signal, indicators: dict, strategy=None):
         """Execute a long entry with bracket order."""
         if strategy is None:
