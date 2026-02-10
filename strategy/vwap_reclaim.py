@@ -77,26 +77,16 @@ class VWAPReclaimStrategy:
         """Check if current time is within trading window (EST)."""
         now = datetime.now(EST).time()
         
-        # Parse time strings
-        morning_start = time.fromisoformat(
-            self.time_filters.get("active_start", "09:45")
+        # Parse time strings - now using full market hours
+        market_open = time.fromisoformat(
+            self.time_filters.get("active_start", "09:30")
         )
-        morning_end = time.fromisoformat(
-            self.time_filters.get("active_end", "11:30")
-        )
-        afternoon_start = time.fromisoformat(
-            self.time_filters.get("afternoon_start", "14:00")
-        )
-        afternoon_end = time.fromisoformat(
-            self.time_filters.get("afternoon_end", "15:30")
+        market_close = time.fromisoformat(
+            self.time_filters.get("active_end", "16:00")
         )
         
-        # Check morning session
-        if morning_start <= now <= morning_end:
-            return True
-            
-        # Check afternoon session
-        if afternoon_start <= now <= afternoon_end:
+        # Check if within market hours
+        if market_open <= now <= market_close:
             return True
             
         return False
@@ -300,7 +290,7 @@ class VWAPReclaimStrategy:
             Dict with stop_loss and take_profit prices
         """
         sl_multiplier = self.exit_config.get("stop_loss_atr_multiplier", 1.0)
-        tp_multiplier = self.exit_config.get("take_profit_atr_multiplier", 2.0)
+        tp_multiplier = self.exit_config.get("take_profit_atr_multiplier", 1.5)
         
         # Calculate ATR-based stops
         atr_stop_distance = atr * sl_multiplier
@@ -336,7 +326,7 @@ class VWAPReclaimStrategy:
             Dict with stop_loss and take_profit prices (inverted for shorts)
         """
         sl_multiplier = self.exit_config.get("stop_loss_atr_multiplier", 1.0)
-        tp_multiplier = self.exit_config.get("take_profit_atr_multiplier", 2.0)
+        tp_multiplier = self.exit_config.get("take_profit_atr_multiplier", 1.5)
         
         # Calculate ATR-based stops
         atr_stop_distance = atr * sl_multiplier

@@ -90,7 +90,7 @@ def calculate_indicators(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def run_backtest(symbol: str, initial_capital: float = 100000, days: int = 30, strategy: str = 'both'):
+def run_backtest(symbol: str, initial_capital: float = 1000, days: int = 90, strategy: str = 'both'):
     """Run backtest on historical data.
     
     Args:
@@ -121,7 +121,7 @@ def run_backtest(symbol: str, initial_capital: float = 100000, days: int = 30, s
     # Risk settings (matching current config - updated)
     risk_per_trade = 0.01  # 1%
     stop_loss_atr = 1.5    # 1.5x ATR stop
-    take_profit_atr = 2.0  # 2x ATR target (tighter for day trading)
+    take_profit_atr = 1.5  # 1.5x ATR target (faster fills)
     trailing_stop_pct = 0.01  # 1% trailing stop - locks in profits faster
     use_trailing_stop = True
     eod_exit_hour = 15     # 3:45 PM EOD exit
@@ -482,4 +482,4 @@ if __name__ == "__main__":
     if not strategy:
         strategy = 'both'
     
-    run_backtest(symbol, initial_capital=100000, days=days, strategy=strategy)
+    run_backtest(symbol, initial_capital=1000, days=days, strategy=strategy)

@@ -71,22 +71,16 @@ class MeanReversionStrategy:
         """Check if current time is within trading window (EST)."""
         now = datetime.now(EST).time()
         
-        morning_start = time.fromisoformat(
-            self.time_filters.get("active_start", "09:45")
+        # Full market hours trading
+        market_open = time.fromisoformat(
+            self.time_filters.get("active_start", "09:30")
         )
-        morning_end = time.fromisoformat(
-            self.time_filters.get("active_end", "11:30")
-        )
-        afternoon_start = time.fromisoformat(
-            self.time_filters.get("afternoon_start", "14:00")
-        )
-        afternoon_end = time.fromisoformat(
-            self.time_filters.get("afternoon_end", "15:30")
+        market_close = time.fromisoformat(
+            self.time_filters.get("active_end", "16:00")
         )
         
-        if morning_start <= now <= morning_end:
-            return True
-        if afternoon_start <= now <= afternoon_end:
+        # Check if within market hours
+        if market_open <= now <= market_close:
             return True
             
         return False
@@ -216,7 +210,7 @@ class MeanReversionStrategy:
         
         # Mean reversion uses tighter targets (expecting return to mean)
         # Take profit is typically the middle band, but we use ATR as backup
-        tp_multiplier = self.exit_config.get("take_profit_atr_multiplier", 2.0)
+        tp_multiplier = self.exit_config.get("take_profit_atr_multiplier", 1.5)
         
         # Calculate with minimum floor (same as VWAP strategy)
         atr_stop_distance = atr * sl_multiplier
@@ -239,7 +233,7 @@ class MeanReversionStrategy:
     def calculate_short_exit_levels(self, entry_price: float, atr: float) -> Dict:
         """Calculate exit levels for SHORT positions."""
         sl_multiplier = self.exit_config.get("stop_loss_atr_multiplier", 1.5)
-        tp_multiplier = self.exit_config.get("take_profit_atr_multiplier", 2.0)
+        tp_multiplier = self.exit_config.get("take_profit_atr_multiplier", 1.5)
         
         atr_stop_distance = atr * sl_multiplier
         min_stop_pct = 0.015

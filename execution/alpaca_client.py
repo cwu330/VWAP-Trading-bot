@@ -220,12 +220,15 @@ class AlpacaClient:
         entry_price: Optional[float],  # None for market entry
         stop_loss: float,
         take_profit: float,
-        time_in_force: TimeInForce = TimeInForce.DAY,
+        time_in_force: TimeInForce = TimeInForce.GTC,  # GTC so SL/TP don't expire overnight!
         trail_percent: Optional[float] = None  # Use trailing stop instead of fixed
     ) -> OrderResult:
         """
         Submit a bracket order (entry + stop loss + take profit).
         All legs are handled atomically by Alpaca.
+        
+        Using GTC (Good Till Canceled) so stop-loss and take-profit
+        remain active overnight and in after-hours trading.
         """
         try:
             order_params = {

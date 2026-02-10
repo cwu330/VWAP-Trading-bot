@@ -6,7 +6,7 @@ strategy:
   version: "1.0"
   enabled: true
   
-  # Symbols to trade (backtested winners - 2.0x TP, 1% trail, EOD exit)
+  # Symbols to trade (backtested winners - 1.5x TP, 1% trail, EOD exit)
   watchlist:
     - DKNG    # DraftKings - +$680 (87.5% WR) 🔥
     - JPM     # JPMorgan - +$321 (62.5% WR) 🔥
@@ -65,7 +65,7 @@ strategy:
       
   # Exit Conditions
   exit:
-    take_profit_atr_multiplier: 2.0  # TP at 2x ATR (tighter for day trading)
+    take_profit_atr_multiplier: 1.5  # TP at 1.5x ATR (faster fills)
     stop_loss_atr_multiplier: 1.5    # SL at 1.5x ATR (only used if trailing off)
     trailing_stop: true              # Enable trailing stop
     trailing_stop_pct: 0.01          # 1% trail - locks in profits faster
@@ -73,10 +73,10 @@ strategy:
     
   # Time Filters
   time_filters:
-    active_start: "09:45"            # Start 15 min after open
-    active_end: "11:30"              # Morning session
-    afternoon_start: "14:00"         # Afternoon session
-    afternoon_end: "15:30"           # End 30 min before close
+    active_start: "09:30"            # Market open
+    active_end: "16:00"              # Market close
+    afternoon_start: "09:30"         # Not used (full day trading)
+    afternoon_end: "16:00"           # Not used (full day trading)
 
   # Mean Reversion Strategy (complementary to VWAP Reclaim)
   # NOTE: Mean reversion works best on range-bound stocks (GOOGL +$960)
