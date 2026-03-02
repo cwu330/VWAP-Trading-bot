@@ -23,7 +23,7 @@ class VWAPReclaimBacktest(bt.Strategy):
         ("volume_period", 20),
         ("volume_threshold", 1.5),
         ("stop_loss_atr", 1.0),
-        ("take_profit_atr", 1.5),
+        ("take_profit_atr", 1.0),
         ("rsi_low", 30),
         ("rsi_high", 70),
     )

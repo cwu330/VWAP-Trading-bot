@@ -6,20 +6,29 @@ strategy:
   version: "1.0"
   enabled: true
   
-  # Symbols to trade (backtested winners - 1.5x TP, 1% trail, EOD exit)
+  # Symbols to trade (WARTIME CONFIG - NEM PRIMARY + Defense/Commodity beneficiaries)
+  # Iran escalation = gold, defense stocks, oil benefit | Tech/discretionary suffer
   watchlist:
-    - DKNG    # DraftKings - +$680 (87.5% WR) 🔥
-    - JPM     # JPMorgan - +$321 (62.5% WR) 🔥
-    - SOFI    # SoFi - +$291 (50.0% WR) 🆕
-    - META    # Meta - +$286 (66.7% WR)
-    - ARM     # ARM Holdings - +$164 (50.0% WR)
-    - LLY     # Eli Lilly - +$164 (40.0% WR) 🆕
-    - NVDA    # Nvidia - +$147 (66.7% WR) 🆕
-    - RIVN    # Rivian - +$131 (63.6% WR) 🆕
-    - SHOP    # Shopify - +$128 (43.8% WR) 🆕
-    - AAPL    # Apple - +$126 (45.8% WR) 🆕
-    - TSLA    # Tesla - +$114 (47.6% WR)
-    - HUBS    # HubSpot - +$72 (50.0% WR)
+    - NEM     # Newmont - GOLD SAFE HAVEN (+$70, 50.0% WR) 🔥🔥🔥
+    - RTX     # Raytheon - Defense contractor benefits from geopolitical tension
+    - LMT     # Lockheed Martin - Major defense prime
+    - NOC     # Northrop Grumman - Defense/aerospace
+    - BA      # Boeing - Defense orders surge in conflict scenarios
+    - GLD     # Gold ETF - Liquid proxy for precious metals rally
+    # DISABLED FOR THIS WEEK (tech/discretionary hurt in risk-off):
+    # - DKNG    # DraftKings - +$680 (87.5% WR) 🔥
+    # - JPM     # JPMorgan - +$321 (62.5% WR) 🔥
+    # - SOFI    # SoFi - +$291 (50.0% WR) 🆕
+    # - META    # Meta - +$286 (66.7% WR)
+    # - ARM     # ARM Holdings - +$164 (50.0% WR)
+    # - LLY     # Eli Lilly - +$164 (40.0% WR) 🆕
+    # - NVDA    # Nvidia - +$147 (66.7% WR) 🆕
+    # - RIVN    # Rivian - +$131 (63.6% WR) 🆕
+    # - SHOP    # Shopify - +$128 (43.8% WR) 🆕
+    # - AAPL    # Apple - +$126 (45.8% WR) 🆕
+    # - TSLA    # Tesla - +$114 (47.6% WR)
+    # - HUBS    # HubSpot - +$72 (50.0% WR)
+    # - NEM     # Moved to primary
     
   # Indicator Parameters
   indicators:
@@ -49,27 +58,27 @@ strategy:
       period: 20
       std: 2.0
       
-  # Entry Conditions (VWAP Reclaim)
+  # Entry Conditions (VWAP Reclaim - TIGHTENED FOR VOLATILITY)
   entry:
     long:
       price_above_vwap: true
-      volume_ratio_min: 1.5         # Volume > 1.5x average
+      volume_ratio_min: 2.0         # TIGHTENED: Need clearer volume signal, not fakeouts
       rsi_range: [30, 70]           # RSI between 30-70
       ema_alignment: true           # Price > EMA9 > EMA21
       
     short:
-      enabled: true                 # Enable short selling
-      volume_ratio_min: 1.5         # Volume > 1.5x average
+      enabled: false                # Disable shorts in war panic (unpredictable reversals)
+      volume_ratio_min: 2.0         # TIGHTENED: Higher bar for confirmation
       rsi_range: [30, 70]           # RSI between 30-70
       ema_alignment: true           # Price < EMA9 < EMA21 (bearish)
       
-  # Exit Conditions
+  # Exit Conditions (WARTIME TIGHTENED)
   exit:
-    take_profit_atr_multiplier: 1.5  # TP at 1.5x ATR (faster fills)
-    stop_loss_atr_multiplier: 1.5    # SL at 1.5x ATR (only used if trailing off)
+    take_profit_atr_multiplier: 1.0  # TIGHTENED: Take profits faster, don't be greedy in chaos
+    stop_loss_atr_multiplier: 1.5    # SL at 1.5x ATR (protect on whipsaws)
     trailing_stop: true              # Enable trailing stop
-    trailing_stop_pct: 0.01          # 1% trail - locks in profits faster
-    eod_exit_time: "15:45"           # Auto-close all positions at 3:45 PM EST
+    trailing_stop_pct: 0.015         # ADJUSTED: 1.5% trail - more room for volatile swings
+    eod_exit_time: "15:45"           # Auto-close all positions at 3:45 PM EST (CRITICAL)
     
   # Time Filters
   time_filters:
